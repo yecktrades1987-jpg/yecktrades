@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETF Market Tracker & Dividend Calculator</title>
+<!-- Tailwind CSS for modern styling -->
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style>
+.up-trend { color: #10B981; }
+.down-trend { color: #EF4444; }
+</style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen font-sans flex flex-col justify-between">
+
+<!-- Top Navigation / Header -->
+<header class="border-b border-gray-800 bg-gray-950 p-4">
+<div class="max-w-5xl mx-auto flex justify-between items-center">
+<h1 class="text-xl font-bold tracking-tight text-emerald-400 flex items-center gap-2">
+📊 ETF Pulse Tracker
+</h1>
+<div class="text-xs text-gray-400 bg-gray-900 px-3 py-1.5 rounded border border-gray-800">
+Auto-refreshing • <span id="last-update">Connecting...</span>
+</div>
+</div>
+</header>
+
+<!-- Main Content Area -->
+<main class="max-w-5xl w-full mx-auto p-4 flex-grow flex flex-col gap-6 my-4">
+
+<!-- TOP AD BANNER -->
+<div class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2 text-center min-h-[90px] flex items-center justify-center">
+<div class="text-xs tracking-wider text-gray-500 uppercase">Advertisement (Leaderboard 728x90)</div>
+</div>
+
+<!-- ETF Grid Cards -->
+<div id="tracker-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- VOO Card -->
+<div class="bg-gray-950 border border-gray-800 rounded-xl p-6 transition hover:border-gray-700">
+<div class="flex justify-between items-start mb-2">
+<div>
+<h2 class="text-2xl font-bold">VOO</h2>
+<p class="text-xs text-gray-400">Vanguard S&P 500 ETF</p>
+</div>
+<span class="text-xs bg-emerald-950/50 text-emerald-400 border border-emerald-900/50 px-2 py-0.5 rounded">Core Index</span>
+</div>
+<div class="mt-4">
+<span id="VOO-price" class="text-3xl font-mono font-bold">---</span>
+<div id="VOO-change" class="text-sm font-medium mt-1">-- (--%)</div>
+</div>
+</div>
+
+<!-- QQQ Card -->
+<div class="bg-gray-950 border border-gray-800 rounded-xl p-6 transition hover:border-gray-700">
+<div class="flex justify-between items-start mb-2">
+<div>
+<h2 class="text-2xl font-bold">QQQ</h2>
+<p class="text-xs text-gray-400">Invesco QQQ Trust (Nasdaq 100)</p>
+</div>
+<span class="text-xs bg-blue-950/50 text-blue-400 border border-blue-900/50 px-2 py-0.5 rounded">Tech Heavy</span>
+</div>
+<div class="mt-4">
+<span id="QQQ-price" class="text-3xl font-mono font-bold">---</span>
+<div id="QQQ-change" class="text-sm font-medium mt-1">-- (--%)</div>
+</div>
+</div>
+
+<!-- JEPQ Card -->
+<div class="bg-gray-950 border border-gray-800 rounded-xl p-6 transition hover:border-gray-700">
+<div class="flex justify-between items-start mb-2">
+<div>
+<h2 class="text-2xl font-bold">JEPQ</h2>
+<p class="text-xs text-gray-400">JPMorgan Nasdaq Equity Premium</p>
+</div>
+<span class="text-xs bg-purple-950/50 text-purple-400 border border-purple-900/50 px-2 py-0.5 rounded">High Yield</span>
+</div>
+<div class="mt-4">
+<span id="JEPQ-price" class="text-3xl font-mono font-bold">---</span>
+<div id="JEPQ-change" class="text-sm font-medium mt-1">-- (--%)</div>
+</div>
+</div>
+</div>
+
+<!-- NEW: INTERACTIVE DIVIDEND CALCULATOR SECTION -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div class="md:col-span-2 bg-gray-950 border border-purple-900/40 rounded-xl p-6 shadow-xl">
+<h3 class="text-lg font-bold mb-4 text-purple-400 flex items-center gap-2">
+🧮 JEPQ Income Calculator
+</h3>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+<div>
+<label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
+Investment Amount ()
+</label>
+<input type="number" id="calc-target" placeholder="e.g. 500" min="0"
+class="w-full bg-gray-900 border border-gray-800 rounded-lg p-2.5 font-mono text-xl focus:outline-none focus:border-purple-500 text-white">
+</div>
+</div>
+
+<!-- Outputs Panel -->
+<div class="grid grid-cols-3 gap-2 bg-gray-900 p-4 rounded-xl border border-gray-800">
+<div class="text-center border-r border-gray-800">
+<span class="block text-xs text-gray-400 uppercase">Shares Owned</span>
+<span id="out-shares" class="text-lg md:text-xl font-mono font-bold text-gray-200">--</span>
+</div>
+<div class="text-center border-r border-gray-800">
+<span class="block text-xs text-gray-400 uppercase">Monthly Income</span>
+<span id="out-monthly" class="text-lg md:text-xl font-mono font-bold text-emerald-400">--</span>
+</div>
+<div class="text-center">
+<span class="block text-xs text-gray-400 uppercase">Annual Passive</span>
+<span id="out-annual" class="text-lg md:text-xl font-mono font-bold text-emerald-400">--</span>
+</div>
+</div>
+<p class="text-[11px] text-gray-500 mt-3 text-right">Based on dynamic share price and an estimated 10.3% yield overlay.</p>
+</div>
+
+<!-- AD SLOT RIGHT OF CALCULATOR -->
+<div class="bg-gray-950 border border-gray-800 rounded-xl p-4 text-center min-h-[200px] flex items-center justify-center">
+<div class="text-xs tracking-wider text-gray-500 uppercase">Advertisement (Square 300x250)</div>
+</div>
+</section>
+
+<!-- INFO BLOCK -->
+<div class="bg-gray-950 border border-gray-800 rounded-xl p-6">
+<h3 class="text-md font-bold mb-2 text-gray-200">How JEPQ Yield Distributions Function</h3>
+<p class="text-sm text-gray-400 leading-relaxed">
+JEPQ generates cash distributions primarily through equity-linked notes (ELNs) that write out-of-the-money covered calls against the Nasdaq-100 index. When market volatility increases, the options premiums rise, leading to larger monthly payouts. This utility lets you simulate prospective cash flows dynamically.
+</p>
+</div>
+</main>
+
+<!-- Footer -->
+<footer class="border-t border-gray-800 bg-gray-950 p-4 text-center text-xs text-gray-500">
+<p>© 2026 ETF Pulse Tracker. Data delayed by 15 mins. For educational purposes only.</p>
+</footer>
+
+<!-- Market Fetching & Calculation JavaScript Engine -->
+<script>
+const tickers = ['VOO', 'QQQ', 'JEPQ'];
+let currentJepqPrice = 60.50; // Fallback initial default price
+const ESTIMATED_YIELD = 0.103; // 10.3% trailing multi-month average
+
+async function fetchMarketData() {
+try {
+const symbols = tickers.join(',');
+const url = https://query1.finance.yahoo.com/v7/finance/quote?symbols=${symbols}; const proxyUrl =https://corsproxy.io/?${encodeURIComponent(url)};
+
+const response = await fetch(proxyUrl);
+const data = await response.json();
+const quotes = data.quoteResponse.result;
+
+quotes.forEach(quote => {
+const symbol = quote.symbol;
+const price = quote.regularMarketPrice.toFixed(2);
+const change = quote.regularMarketChange.toFixed(2);
+const changePercent = quote.regularMarketChangePercent.toFixed(2);
+
+if(symbol === 'JEPQ') {
+currentJepqPrice = quote.regularMarketPrice;
+}
+
+const priceEl = document.getElementById(${symbol}-price); const changeEl = document.getElementById(``${symbol}-change);
+
+if (priceEl && changeEl) {
+priceEl.innerText = ${price}; const prefix = change &gt;= 0 ? '+' : ''; changeEl.innerText = ``${prefix}${change} (${prefix}${changePercent}%)`;
+changeEl.className = change >= 0 ? "text-sm font-medium mt-1 text-emerald-400" : "text-sm font-medium mt-1 text-red-400";
+}
+});
+
+document.getElementById('last-update').innerText = new Date().toLocaleTimeString();
+runCalculations(); // Recalculate outputs whenever live price changes
+} catch (error) {
+console.error("Error updating price metrics:", error);
+document.getElementById('last-update').innerText = "Fetch Error";
+}
+}
+
+function runCalculations() {
+const principalInput = document.getElementById('calc-principal');
+const targetInput = document.getElementById('calc-target');
+
+let principal = parseFloat(principalInput.value) || 0;
+let targetMonthly = parseFloat(targetInput.value) || 0;
+
+let shares = 0;
+let annualIncome = 0;
+let monthlyIncome = 0;
+
+// If user isolates calculation via Target Output field
+if (document.activeElement === targetInput && targetMonthly > 0) {
+annualIncome = targetMonthly * 12;
+principal = annualIncome / ESTIMATED_YIELD;
+shares = principal / currentJepqPrice;
+monthlyIncome = targetMonthly;
+
+principalInput.value = Math.round(principal);
+} else {
+// Default fallback: calculate based on Principal cash balance invested
+shares = principal / currentJepqPrice;
+annualIncome = principal * ESTIMATED_YIELD;
+monthlyIncome = annualIncome / 12;
+
+targetInput.value = monthlyIncome > 0 ? Math.round(monthlyIncome) : '';
+}
+
+// Update DOM interface elements safely
+document.getElementById('out-shares').innerText = Math.round(shares).toLocaleString();
+document.getElementById('out-monthly').innerText = ``${Math.round(monthlyIncome).toLocaleString()}; document.getElementById('out-annual').innerText =$${Math.round(annualIncome).toLocaleString()}`;
+}
+
+// Attach event listener triggers to calculate on live keypress metrics
+document.getElementById('calc-principal').addEventListener('input', runCalculations);
+document.getElementById('calc-target').addEventListener('input', runCalculations);
+
+// Run engine tracking logic loops
+fetchMarketData();
+setInterval(fetchMarketData, 30000);
+</script>
+</body>
+</html>
